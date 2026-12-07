@@ -64,8 +64,9 @@ function readBody(request) {
   });
 }
 
-function start({ port = 0, folder = fs.mkdtempSync(path.join(os.tmpdir(), 'drk-admin-')), password = 'test-password-for-admin', siteRoot = root, afterCommit, suggest = fakeSuggest, anthropicKey } = {}) {
-  const env = { ADMIN_PASSWORD: password, SESSION_SECRET: 'harness-secret-0123456789abcdef', GITHUB_TOKEN: 'harness-token', ANTHROPIC_API_KEY: anthropicKey };
+function start({ port = 0, folder = fs.mkdtempSync(path.join(os.tmpdir(), 'drk-admin-')), password = 'test-password-for-admin', siteRoot = root, afterCommit, suggest = fakeSuggest, anthropicKey, totpSecret, robotKeys = {}, username } = {}) {
+  const env = { ADMIN_USERNAME: username, ADMIN_PASSWORD: password, SESSION_SECRET: 'harness-secret-0123456789abcdef', GITHUB_TOKEN: 'harness-token', ANTHROPIC_API_KEY: anthropicKey, ADMIN_TOTP_SECRET: totpSecret,
+    RECAPTCHA_SITE_KEY: robotKeys.siteKey, RECAPTCHA_SECRET_KEY: robotKeys.secretKey };
   const github = folderBackedGithub(folder, afterCommit);
   const handlers = {
     session: require('../api/admin/session.js').createHandler({ env, sleep: async () => {} }),
@@ -111,12 +112,12 @@ function start({ port = 0, folder = fs.mkdtempSync(path.join(os.tmpdir(), 'drk-a
   })));
 }
 
-module.exports = { start };
+module.exports = { start, startDemo };
 
 // A temporary copy of the project that is rebuilt after every publish, like Vercel does.
 // Uses the real suggestion code: English words from the title as the address, or a real AI answer when
 // ANTHROPIC_API_KEY is set in the environment. Pass an existing demo folder to carry on with its articles.
-function startDemo(port, reuseFolder) {
+function startDemo(port, reuseFolder, options = {}) {
   const skip = new Set(['.git', 'node_modules', '.vercel', '__pycache__']);
   const copy = reuseFolder || fs.mkdtempSync(path.join(os.tmpdir(), 'drk-demo-'));
   if (!reuseFolder) fs.cpSync(root, copy, { recursive: true, filter: (file) => !skip.has(path.basename(file)) });
@@ -127,7 +128,7 @@ function startDemo(port, reuseFolder) {
       console.error(`Rebuild failed: ${error.message}`);
     }
   };
-  return start({ port, folder: copy, siteRoot: copy, afterCommit: rebuild, suggest: require('../api/_lib/suggest.js').suggestFields, anthropicKey: process.env.ANTHROPIC_API_KEY });
+  return start({ port, folder: copy, siteRoot: copy, afterCommit: rebuild, suggest: require('../api/_lib/suggest.js').suggestFields, anthropicKey: process.env.ANTHROPIC_API_KEY, ...options });
 }
 
 if (require.main === module) {

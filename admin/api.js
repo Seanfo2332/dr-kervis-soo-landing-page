@@ -33,7 +33,9 @@ const ARTICLES = '/api/admin/articles/';
 
 export const api = {
   session: () => call('GET', SESSION),
-  login: (password) => call('POST', SESSION, { password }),
+  // Only what the sign-in form asked for is sent.
+  login: ({ password, ...extra }) =>
+    call('POST', SESSION, { password, ...Object.fromEntries(Object.entries(extra).filter(([, value]) => value)) }),
   logout: () => call('DELETE', SESSION),
   list: () => call('GET', ARTICLES),
   get: (slug) => call('GET', `${ARTICLES}?slug=${encodeURIComponent(slug)}`),

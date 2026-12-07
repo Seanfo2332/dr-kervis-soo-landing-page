@@ -19,9 +19,14 @@
   <form id="login-form" class="login-card" novalidate>
     <p class="eyebrow">苏才育博士官网</p>
     <h1>文章管理</h1>
-    <p class="lead">请输入管理密码，登录后即可发布「人工智能与观点」栏目的文章。</p>
+    <p class="lead">登录后即可发布「人工智能与观点」栏目的文章。</p>
+    <label id="login-username-label" for="login-username" hidden>登录账号</label>
+    <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" hidden>
     <label for="login-password">管理密码</label>
     <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+    <label id="login-code-label" for="login-code" hidden>验证器 App 验证码（6 位数字）</label>
+    <input id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" hidden>
+    <div id="login-robot"></div>
     <p id="login-error" class="form-error" role="alert" hidden></p>
     <button id="login-button" class="button" type="submit"><span class="lbl">登录</span><span class="arrow" aria-hidden="true">→</span></button>
   </form>

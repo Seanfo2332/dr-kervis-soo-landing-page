@@ -23,7 +23,7 @@ const rule = (prefix) => rules.find((candidate) => candidate.source.startsWith(`
 test('the admin page and every file under it get the strict headers', () => {
   const admin = rule('admin');
   assert.ok(admin, 'a rule for /admin/ exists');
-  for (const address of ['/admin/', '/admin/admin.js', '/admin/admin.css', '/admin/paste.js']) {
+  for (const address of ['/admin/', '/admin/admin.js', '/admin/admin.css', '/admin/paste.js', '/admin/robot.js']) {
     assert.equal(matches(admin.source, address), true, address);
   }
   const names = headerNames(admin);
@@ -44,7 +44,13 @@ test('every admin function address gets the no-store headers', () => {
 test('the policy forbids inline scripts and styles and framing', () => {
   const policy = rule('admin').headers.find((header) => header.key === 'Content-Security-Policy').value;
   assert.match(policy, /default-src 'none'/);
-  assert.match(policy, /script-src 'self'(;|$)/);
+  // Our own files, plus what Google's "I'm not a robot" box needs (reCAPTCHA FAQ) and nothing else.
+  const directive = (name) => policy.split(';').map((part) => part.trim().split(' ')).find(([key]) => key === name).slice(1);
+  assert.deepEqual(directive('script-src'), ["'self'", 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/']);
+  assert.deepEqual(directive('frame-src'), ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/']);
+  assert.deepEqual(directive('connect-src'), ["'self'", 'https://www.google.com/recaptcha/']);
+  assert.deepEqual(directive('style-src'), ["'self'"]);
+  assert.equal(policy.includes('*'), false);
   assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
   assert.match(policy, /frame-ancestors 'none'/);
 });

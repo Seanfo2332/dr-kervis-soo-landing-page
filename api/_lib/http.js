@@ -5,7 +5,7 @@ const GENERIC_ERROR = '操作没有成功，请稍后再试。如果一直失败
 const SESSION_EXPIRED = '登录已过期，请重新登录。';
 const NOT_SET_UP = '管理功能还没有设置完成，请联系网站管理员。';
 const WRONG_ORIGIN = '请求来源不正确，请从网站的管理页面操作。';
-const SECRET_NAMES = ['GITHUB_TOKEN', 'ANTHROPIC_API_KEY', 'ADMIN_PASSWORD', 'SESSION_SECRET'];
+const SECRET_NAMES = ['GITHUB_TOKEN', 'ANTHROPIC_API_KEY', 'ADMIN_PASSWORD', 'SESSION_SECRET', 'ADMIN_TOTP_SECRET', 'RECAPTCHA_SECRET_KEY'];
 
 function sendJson(res, status, payload) {
   res.setHeader('Cache-Control', 'no-store');

@@ -4,7 +4,8 @@ Editors publish articles for **drkervis.com/insights/** from **drkervis.com/admi
 
 ## How it works
 
-1. An editor signs in at `/admin/` with one shared password.
+1. An editor signs in at `/admin/`: login ID, one shared password, the "I'm not a robot" check and a 6-digit
+   code from an authenticator app.
 2. They paste an article, upload a photo and press publish. The photo is resized in their own browser.
    Text copied from Word, Google Docs or ChatGPT is converted on paste (`admin/paste.js`): headings become `##` / `###`,
    short bold-only lines become `###`, lists become `- `. In the stored text, `## ` is a big heading (listed in the
@@ -31,10 +32,36 @@ Add them for **Production** (and Preview if you want to test there), then redepl
 
 Never put these values in the code or in this repository: the repository is public.
 
+## The extra sign-in layers
+
+| Name | Value |
+|------|-------|
+| `ADMIN_USERNAME` | The login ID (not case sensitive). Not set = password only |
+| `RECAPTCHA_SITE_KEY` | Google reCAPTCHA Site Key (public) |
+| `RECAPTCHA_SECRET_KEY` | Google reCAPTCHA Secret Key |
+| `ADMIN_TOTP_SECRET` | The secret the authenticator app was set up with |
+
+**Set up:** open `google.com/recaptcha/admin/create` with a Google account. Type **Challenge (v2)** →
+"I'm not a robot" checkbox, domain `drkervis.com`. Free up to 10,000 checks a month; past that the check
+fails until the next month.
+Then run `scripts/setup-login-security.cmd` (double-click). It asks for a login ID (and optionally a new
+password) and the two keys, shows a QR code to scan, checks that the phone shows the right code and only then
+saves the values to Vercel. Redeploy afterwards.
+
+- **Everyone who signs in** adds the same QR code (or typed key) to their own authenticator app, while the
+  setup window is open.
+- **New or lost phone, or a new login:** run the setup again and redeploy. The old codes stop working.
+- **Locked out** (for example Google cannot be reached): delete `RECAPTCHA_SITE_KEY` and
+  `RECAPTCHA_SECRET_KEY` in Vercel (or `ADMIN_TOTP_SECRET` for the app code) and redeploy. Delete both
+  reCAPTCHA values together: only one of the two refuses everybody.
+
 ## Safety design
 
 - Passwords are compared in constant time; wrong passwords are slowed down and an address is locked out after 8
   failures in 15 minutes (best effort per server instance).
+- The robot check is verified with Google **before** the password is looked at. If it cannot be verified,
+  nobody is let in.
+- An authenticator code works once. Switching the app code on or changing it signs everyone out.
 - The session cookie is `HttpOnly; Secure; SameSite=Strict`, signed, and expires after 12 hours.
 - Every change from another website is refused (Origin check). `/admin/` is `noindex` and has a strict
   Content-Security-Policy (see `vercel.json`).
@@ -62,6 +89,7 @@ Never put these values in the code or in this repository: the repository is publ
 ```bash
 python -m unittest discover -s tests -p "test_*.py"     # page generator
 node --test "tests/api/*.test.cjs"                        # login, validation, GitHub and AI helpers
+python -m pytest tests/test_setup_login_security.py       # the sign-in setup helper
 python scripts/preview_server.py --port 8000              # then, in another terminal:
 node tests/verify_site.cjs                                # the original site checks
 node tests/verify_paste.cjs                               # formatted-paste conversion (Word / Google Docs / ChatGPT)

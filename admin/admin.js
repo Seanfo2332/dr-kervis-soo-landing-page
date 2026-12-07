@@ -3,6 +3,7 @@
 import { api, ApiError } from '/admin/api.js';
 import { prepareImage } from '/admin/image.js';
 import { hasFormatting, htmlToArticleText } from '/admin/paste.js';
+import { isRobotCheckOn, showRobotCheck, robotToken, resetRobotCheck } from '/admin/robot.js';
 
 const $ = (id) => document.getElementById(id);
 const views = { loading: $('loading-view'), login: $('login-view'), dashboard: $('dashboard-view') };
@@ -21,7 +22,7 @@ const THUMBNAIL_RETRY_MS = 15000;
 const THUMBNAIL_MAX_RETRIES = 12;
 
 // `session` counts editor openings, so an answer that arrives after the editor was closed is ignored.
-const ui = { articles: [], editingSlug: null, photo: null, snapshot: '', pendingDelete: null, session: 0, addressTyped: false, fillingAddress: false };
+const ui = { articles: [], editingSlug: null, photo: null, snapshot: '', pendingDelete: null, session: 0, addressTyped: false, fillingAddress: false, codeRequired: null, usernameRequired: false };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -38,7 +39,10 @@ function goToLogin(message) {
   show('login');
   setText($('login-error'), message);
   $('login-password').value = '';
-  $('login-password').focus();
+  $('login-code').value = '';
+  resetRobotCheck();
+  const needsId = !$('login-username').hidden && !$('login-username').value;
+  $(needsId ? 'login-username' : 'login-password').focus();
 }
 
 // Runs an action with a button locked and relabelled. A lapsed login sends the editor back to sign in,
@@ -308,11 +312,30 @@ async function confirmDelete(event) {
 }
 
 // ---------- start ----------
+function showUsernameBox(visible) {
+  $('login-username-label').hidden = !visible;
+  $('login-username').hidden = !visible;
+}
+
+function showCodeBox(visible) {
+  $('login-code-label').hidden = !visible;
+  $('login-code').hidden = !visible;
+}
+
 async function signIn(event) {
   event.preventDefault();
+  const username = $('login-username').hidden ? '' : $('login-username').value.trim();
+  if (ui.usernameRequired && !username) return setText($('login-error'), '请输入登录账号。');
   const password = $('login-password').value;
   if (!password) return setText($('login-error'), '请输入管理密码。');
-  const result = await busy($('login-button'), '正在登录……', () => api.login(password), $('login-error'), { expiresSession: false });
+  const code = $('login-code').hidden ? '' : $('login-code').value.replace(/\s/g, '');
+  if ((ui.codeRequired || code) && !/^\d{6}$/.test(code)) return setText($('login-error'), '请输入验证器 App 上的 6 位验证码。');
+  const robot = robotToken();
+  const entered = { username, password, code, robotToken: robot };
+  if (isRobotCheckOn() && !robot) return setText($('login-error'), '请先点一下「进行人机身份验证」的方框，打勾后再登录。');
+  const result = await busy($('login-button'), '正在登录……', () => api.login(entered), $('login-error'), { expiresSession: false });
+  $('login-code').value = '';
+  resetRobotCheck();
   if (result) {
     $('login-password').value = '';
     await showDashboard();
@@ -327,10 +350,21 @@ async function signOut() {
 
 async function start() {
   try {
-    const { authenticated } = await api.session();
+    const { authenticated, usernameRequired, codeRequired, robotCheckSiteKey } = await api.session();
+    // Set even when already signed in: an expired session comes back to this form.
+    ui.usernameRequired = Boolean(usernameRequired);
+    showUsernameBox(ui.usernameRequired);
+    ui.codeRequired = Boolean(codeRequired);
+    showCodeBox(ui.codeRequired);
+    showRobotCheck(robotCheckSiteKey, $('login-robot'), (message) => setText($('login-error'), message));
     if (authenticated) await showDashboard();
     else goToLogin('');
   } catch (error) {
+    // Not knowing what is needed, offer the boxes but do not insist on them.
+    if (ui.codeRequired === null) {
+      showUsernameBox(true);
+      showCodeBox(true);
+    }
     goToLogin(error.message);
   }
 }

@@ -51,8 +51,15 @@ function readCookie(header, name) {
   return null;
 }
 
+// With the authenticator code on, its secret is part of the signing key, so switching it on (or changing it)
+// ends every session made without it.
+function signingSecret(env) {
+  if (!validSecret(env.SESSION_SECRET) || !env.ADMIN_TOTP_SECRET) return env.SESSION_SECRET;
+  return `${env.SESSION_SECRET}:${env.ADMIN_TOTP_SECRET}`;
+}
+
 function isAuthenticated(req, env = process.env, now = Date.now()) {
-  return verifySessionToken(readCookie(req.headers.cookie, COOKIE_NAME), env.SESSION_SECRET, now);
+  return verifySessionToken(readCookie(req.headers.cookie, COOKIE_NAME), signingSecret(env), now);
 }
 
 // Browsers always send Origin on cross-site and same-site POST/PUT/DELETE; a missing or foreign one is refused.
@@ -82,5 +89,5 @@ function createRateLimiter({ maxFailures, windowMs }) {
 
 module.exports = {
   COOKIE_NAME, SESSION_TTL_MS, isUsableSecret: validSecret, createSessionToken, verifySessionToken, passwordMatches,
-  buildCookie, clearCookie, readCookie, isAuthenticated, isSameOrigin, createRateLimiter,
+  buildCookie, clearCookie, readCookie, signingSecret, isAuthenticated, isSameOrigin, createRateLimiter,
 };
