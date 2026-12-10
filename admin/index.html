@@ -19,7 +19,6 @@
   <form id="login-form" class="login-card" novalidate>
     <p class="eyebrow">苏才育博士官网</p>
     <h1>文章管理</h1>
-    <p class="lead">登录后即可发布「人工智能与观点」栏目的文章。</p>
     <label id="login-username-label" for="login-username" hidden>登录账号</label>
     <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" hidden>
     <label for="login-password">管理密码</label>
@@ -47,7 +46,6 @@
     <div class="dashboard-head">
       <div>
         <h1>人工智能与观点</h1>
-        <p class="lead">在这里发布和修改栏目文章。新文章发布后，大约 1 分钟就会出现在网站上。</p>
       </div>
       <button id="new-article-button" class="button" type="button"><span class="lbl">新建文章</span><span class="arrow" aria-hidden="true">+</span></button>
     </div>
@@ -57,7 +55,6 @@
 
     <ul id="article-list" class="article-list" aria-label="已发布的文章"></ul>
     <p id="empty-state" class="empty" hidden>还没有通过这里发布的文章。点击右上角的「新建文章」开始。</p>
-    <p class="fine-print">网站原有的 3 篇文章写在网站里，不在这里管理。</p>
   </main>
 </div>
 
@@ -72,13 +69,12 @@
       <div class="field">
         <label for="field-title">文章标题</label>
         <input id="field-title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="请输入文章标题">
-        <p class="address-line">文章网址：drkervis.com/insights/<strong id="address-preview">……</strong>/ <span id="address-status" class="address-status" role="status">填好标题和内容后，会自动生成英文网址。</span></p>
+        <p class="address-line">文章网址：drkervis.com/insights/<strong id="address-preview">……</strong>/ <span id="address-status" class="address-status" role="status"></span></p>
       </div>
 
       <div class="field">
         <label for="field-content">文章内容</label>
-        <textarea id="field-content" name="content" rows="13" placeholder="在这里粘贴文章内容……&#10;&#10;从 Word、Google 文档或 ChatGPT 复制过来的标题和要点，会自动识别。&#10;也可以自己写，例如：&#10;## 大标题&#10;### 小标题&#10;这是一段正文。&#10;- 这是一个要点"></textarea>
-        <p class="hint">直接粘贴整篇文章就可以，从 Word、Google 文档、ChatGPT 复制的<strong>标题和要点会自动识别</strong>。自己写的话：<strong>## </strong>开头的一行是大标题，<strong>### </strong>开头的是小标题，<strong>- </strong>开头的是要点，其余每一行都是一段正文。</p>
+        <textarea id="field-content" name="content" rows="13" placeholder="在这里粘贴文章内容……"></textarea>
       </div>
 
       <div class="field">
@@ -88,14 +84,13 @@
           <div class="photo-controls">
             <label class="secondary-button" for="photo-input" id="photo-button">选择图片</label>
             <input id="photo-input" class="visually-hidden" type="file" accept="image/*" aria-labelledby="photo-label photo-button">
-            <p id="photo-status" class="hint" role="status">请选择一张 JPG、PNG 或 WebP 图片，系统会自动调整大小。</p>
+            <p id="photo-status" class="hint" role="status"></p>
           </div>
         </div>
       </div>
 
       <details id="optional-fields" class="optional">
         <summary>摘要与搜索设置（可以不填）</summary>
-        <p class="hint">不填也可以，发布时系统会自动补上。</p>
         <div class="field">
           <label for="field-summary">摘要（显示在文章列表里）</label>
           <textarea id="field-summary" name="summary" rows="2" maxlength="200"></textarea>
@@ -111,7 +106,6 @@
         <div class="field">
           <label for="field-slug">网址（小写英文字母、数字和连字符）</label>
           <input id="field-slug" name="slug" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="例如：ai-starts-with-real-work">
-          <p class="hint">会自动生成。想改的话，请只用小写英文字母、数字和连字符。留空的话，发布时也会自动补上。</p>
         </div>
       </details>
 

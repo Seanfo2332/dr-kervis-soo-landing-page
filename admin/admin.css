@@ -280,6 +280,7 @@ textarea:focus-visible {
   font-size: clamp(32px, 7vw, 44px);
   font-weight: 500;
   line-height: 1.25;
+  margin-bottom: 10px;
 }
 .login-card .button {
   margin-top: 12px;
