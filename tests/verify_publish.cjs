@@ -9,6 +9,7 @@ const path = require('node:path');
 const { start } = require('./admin_harness.cjs');
 
 const source = path.resolve(__dirname, '..');
+const ORIGINAL_ARTICLES = ['ai-in-the-workflow', 'building-a-creator-ecosystem', 'business-with-social-purpose'];
 const SKIP = new Set(['.git', 'node_modules', '.vercel', '__pycache__']);
 const TITLE = '<b>真实</b>的工作场景 & 团队';
 const BODY = '开场白，没有小标题。\n\n## 先找到问题\n第一段。\n### 一个小标题\n第二段 <script>alert(1)</script>。\n- 要点一\n- 要点二\n## 再选择工具\n结尾一段。';
@@ -16,6 +17,11 @@ const BODY = '开场白，没有小标题。\n\n## 先找到问题\n第一段。
 (async () => {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'drk-publish-'));
   fs.cpSync(source, copy, { recursive: true, filter: (file) => !SKIP.has(path.basename(file)) });
+  // The copy starts from the website's three original articles, so the counts below hold whatever has been published since.
+  const records = path.join(copy, 'content', 'insights');
+  for (const name of fs.readdirSync(records)) {
+    if (name.endsWith('.json') && !ORIGINAL_ARTICLES.includes(name.slice(0, -'.json'.length))) fs.rmSync(path.join(records, name));
+  }
   const site = await start({ folder: copy, siteRoot: copy });
   const browser = await chromium.launch({ headless: true });
   try {
@@ -32,14 +38,14 @@ const BODY = '开场白，没有小标题。\n\n## 先找到问题\n第一段。
     await page.locator('#field-content').fill(BODY);
     await page.locator('#photo-input').setInputFiles(path.join(source, 'images', 'hero.jpg'));
     await page.locator('#photo-preview img').waitFor();
-    await page.locator('#suggest-button').click();
+    await page.locator('#field-content').blur();
     await page.waitForFunction(() => document.getElementById('field-slug').value !== '');
     await page.locator('#editor-submit').click();
     await page.locator('#banner').waitFor();
     await page.waitForFunction(() => { const img = document.querySelector('.article-thumb img'); return img && img.complete && img.naturalWidth > 0; });
 
     const output = execFileSync('python', ['scripts/build_site.py'], { cwd: copy, encoding: 'utf8' });
-    assert.match(output, /1 admin-added insights/);
+    assert.match(output, /4 admin-added insights/);
     assert.ok(!output.includes('WARNING'), output);
     console.log('PASS: published in /admin, then the page generator accepted the stored files');
 
@@ -96,7 +102,7 @@ const BODY = '开场白，没有小标题。\n\n## 先找到问题\n第一段。
     const sitemap = fs.readFileSync(path.join(copy, 'sitemap.xml'), 'utf8');
     assert.ok(sitemap.includes(`<loc>https://drkervis.com/insights/${slug}/</loc><lastmod>${today}</lastmod>`));
     assert.ok(!sitemap.includes('/admin'), 'the admin page is not in the sitemap');
-    for (const original of ['ai-in-the-workflow', 'building-a-creator-ecosystem', 'business-with-social-purpose']) {
+    for (const original of ORIGINAL_ARTICLES) {
       assert.equal((await page.goto(`/insights/${original}/`)).status(), 200);
       assert.equal(await page.locator('.article-art figcaption').count(), 1, `${original} keeps its caption`);
     }
@@ -104,9 +110,9 @@ const BODY = '开场白，没有小标题。\n\n## 先找到问题\n第一段。
 
     // deleting it in /admin and rebuilding returns the site to how it was
     await page.goto('/admin/');
-    await page.locator('.delete-button').click();
+    await page.locator('.article-row', { hasText: TITLE }).locator('.delete-button').click();
     await page.locator('#delete-confirm').click();
-    await page.locator('#empty-state').waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('.article-row').length === 3);
     execFileSync('python', ['scripts/build_site.py'], { cwd: copy, encoding: 'utf8' });
     assert.equal((await page.goto(`/insights/${slug}/`)).status(), 404);
     assert.ok(!fs.existsSync(path.join(copy, 'images', 'insights', `${slug}.webp`)) && !fs.existsSync(path.join(copy, 'images', 'insights', `${slug}.jpg`)));

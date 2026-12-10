@@ -51,11 +51,12 @@ test('deriveSummary uses the first real paragraph and trims long ones', () => {
   assert.equal(articles.deriveSummary('## 只有标题'), '');
 });
 
-test('uniqueSlug adds a number only when the address is taken or built in', () => {
+test('uniqueSlug adds a number only when the address is taken', () => {
   assert.equal(articles.uniqueSlug('fresh-idea', new Set(['other'])), 'fresh-idea');
   assert.equal(articles.uniqueSlug('taken', new Set(['taken'])), 'taken-2');
   assert.equal(articles.uniqueSlug('taken', new Set(['taken', 'taken-2'])), 'taken-3');
-  assert.equal(articles.uniqueSlug('ai-in-the-workflow', new Set()), 'ai-in-the-workflow-2');
+  // The 3 older articles are records since 2026-12-09: their addresses are taken like any stored article's.
+  assert.equal(articles.uniqueSlug('ai-in-the-workflow', new Set(['ai-in-the-workflow'])), 'ai-in-the-workflow-2');
   assert.equal(articles.uniqueSlug('', new Set(['x'])), '');
 });
 
@@ -131,11 +132,11 @@ test('planCreate fills a missing slug, summary and meta text', () => {
   assert.equal(record.metaDescription, '第一段内容。');
 });
 
-test('planCreate refuses a slug that is taken or built in', () => {
+test('planCreate refuses a slug that is taken', () => {
   const input = articles.validateInput(body({ slug: 'taken-one' }), { requirePhoto: true }).value;
   assert.match(articles.planCreate({ input, existingSlugs: new Set(['taken-one']), now: NOW }).error, /网址/);
   const builtIn = articles.validateInput(body({ slug: 'ai-in-the-workflow' }), { requirePhoto: true }).value;
-  assert.match(articles.planCreate({ input: builtIn, existingSlugs: new Set(), now: NOW }).error, /网址/);
+  assert.match(articles.planCreate({ input: builtIn, existingSlugs: new Set(['ai-in-the-workflow']), now: NOW }).error, /网址/);
   const invalid = articles.validateInput(body({ slug: 'Bad Slug!' }), { requirePhoto: true }).value;
   assert.match(articles.planCreate({ input: invalid, existingSlugs: new Set(), now: NOW }).error, /网址/);
 });
@@ -181,4 +182,21 @@ test('planDelete refuses records whose paths are not under the insights folders'
 test('summarise returns only what the list needs', () => {
   const record = { slug: 's', title: 'T', summary: 'S', body: 'long', published: '2026-10-01', modified: '2026-10-02', image: { small: '/images/insights/s-640.webp' } };
   assert.deepEqual(articles.summarise(record), { slug: 's', title: 'T', summary: 'S', published: '2026-10-01', modified: '2026-10-02', thumbnail: '/images/insights/s-640.webp' });
+});
+
+// The 3 articles that used to be written into build_site.py are records with a `page` part since 2026-12-09.
+test('an edit keeps the page details and creation time; a new photo drops the old caption', () => {
+  const existing = {
+    slug: 'ai-in-the-workflow', title: 'T', summary: 'S', metaTitle: 'T', metaDescription: 'S', body: '## H' + String.fromCharCode(10) + 'P',
+    image: { src: '/images/insights/ai-in-the-workflow.webp', small: '/images/insights/ai-in-the-workflow-640.webp', width: 1400, height: 939, alt: 'A' },
+    published: '2026-10-01', modified: '2026-10-04', createdAt: '2026-10-01T23:59:00.000Z',
+    page: { category: 'ai', label: '人工智能与数字经济', caption: '人工智能概念影像', organised: true },
+  };
+  const input = articles.validateInput(body({ slug: existing.slug }), { requirePhoto: false }).value;
+  const kept = articles.planUpdate({ input: { ...input, photo: null }, existing, now: NOW }).record;
+  assert.deepEqual([kept.page, kept.createdAt], [existing.page, existing.createdAt]);
+  const photo = { ext: 'webp', full: Buffer.from('x'), small: Buffer.from('x'), width: 10, height: 10 };
+  const replaced = articles.planUpdate({ input: { ...input, photo }, existing, now: NOW }).record;
+  assert.deepEqual(replaced.page, { category: 'ai', label: '人工智能与数字经济', organised: true });
+  assert.equal(existing.page.caption, '人工智能概念影像', 'the stored record itself is not changed');
 });

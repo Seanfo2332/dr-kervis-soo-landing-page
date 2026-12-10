@@ -151,6 +151,20 @@ def _image(raw: dict, slug: str, title: str) -> dict:
     return {'src': src, 'small': small, 'width': _side(image, 'width'), 'height': _side(image, 'height'), 'alt': alt}
 
 
+def _page(raw: dict) -> dict:
+    """How an article that used to be written into build_site.py was drawn (record `page`): its topic, the caption
+    under its photo and its "整理于" line. Articles written in /admin have none of these."""
+    page = raw.get('page') if isinstance(raw.get('page'), dict) else {}
+    text = lambda key, limit: page[key].strip() if isinstance(page.get(key), str) and 0 < len(page[key].strip()) <= limit else ''
+    category = text('category', 40)
+    return {
+        'category': category if SLUG_RE.match(category or '-') else CATEGORY,
+        'label': text('label', 40) or LABEL,
+        'caption': text('caption', 80),
+        'organised': page.get('organised') is True,
+    }
+
+
 def validate_record(raw: object, builtin_slugs: set[str]) -> dict:
     """Check one stored article and return it in the shape build_site.py renders. Raises ValueError."""
     if not isinstance(raw, dict):
@@ -171,7 +185,7 @@ def validate_record(raw: object, builtin_slugs: set[str]) -> dict:
         'meta_title': _text(raw, 'metaTitle', MAX_META_TITLE, required=False) or title,
         'meta_description': _text(raw, 'metaDescription', MAX_META_DESCRIPTION, required=False) or summary,
         'body': body, 'sections': sections, 'minutes': str(reading_minutes(body)),
-        'category': CATEGORY, 'label': LABEL,
+        **_page(raw),
         'image': _image(raw, slug, title),
         'published': _date(raw, 'published'), 'modified': _date(raw, 'modified'),
     }

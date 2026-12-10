@@ -190,8 +190,7 @@ button:disabled,
   gap: 8px;
 }
 .field + .field,
-.field + .suggest,
-.suggest + .optional {
+.field + .optional {
   margin-top: 22px;
 }
 label,

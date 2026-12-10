@@ -227,26 +227,10 @@ BUSINESSES = [
      'sections': [('线上与线下', '围绕医美、时尚及零售等领域，探索线上娱乐内容与线下品牌体验之间的连接，让流量运营与实际服务相互配合。'), ('品牌交流', '通过星域集团与 AJEndless 的马来西亚品鉴会等合作形式，促进品牌、创作者与消费者之间的交流。'), ('区域发展', '立足东南亚市场，关注不同地区的消费习惯、文化与平台特点，在业务拓展中建立更具本地理解的合作关系。')]},
 ]
 
-ARTICLES = [
-    {'slug': 'ai-in-the-workflow', 'category': 'ai', 'label': '人工智能与数字经济', 'art': '', 'title': '人工智能的价值，始于真实的工作场景', 'summary': '从一个具体问题开始，让技术成为团队真正用得上的能力。', 'minutes': '4',
-     'sections': [
-         ('先找到问题，再选择工具', '企业面对人工智能时，最容易被新工具的演示效果吸引。但一项技术能否产生持续价值，往往取决于它是否解决了一个具体问题：内容团队是否花了太多时间整理资料？重复制作是否挤占了创意讨论？运营是否需要更清楚地理解受众反馈？', '把问题描述清楚，才能判断人工智能应该放在流程的哪一个位置。一个有明确输入、输出和负责人的小环节，比一个没有边界的大目标更容易落实。'),
-         ('把效率留给创意，把判断留给人', '在脚本、文案和剪辑辅助等内容场景中，人工智能可以提供初稿、整理线索与生成不同方向。它节省下来的时间，应当用来理解用户、优化表达和进行人工审核。', '内容并不因为生成速度更快，就自动更有价值。事实是否准确、语气是否合适、表达是否尊重受众，仍然需要团队承担判断与责任。'),
-         ('用一个小流程建立团队能力', '选择一个重复频率高、结果可检查的工作步骤，先记录现有时间与质量，再让小团队试用。比较修改次数、交付质量及协作体验，比只看生成速度更有意义。', '当经验被写成清楚的流程，团队才能把一次成功变成可持续的工作方式。技术的长期价值，也在这个过程中逐步显现。')
-     ]},
-    {'slug': 'building-a-creator-ecosystem', 'category': 'creators', 'label': '创作者经济', 'art': 'network', 'title': '从一次流量，到长期的创作者生态', 'summary': '内容、信任与商业合作，如何形成持续成长的关系。', 'minutes': '4',
-     'sections': [
-         ('先建立辨识度', '一次内容走红可以带来关注，但稳定的创作方向、持续的表达与对受众的理解，才有机会把关注转化为长期关系。创作者需要知道自己擅长什么，也需要理解人们为什么愿意继续观看。', '内容定位并不是限制创意，而是让每次尝试都围绕一条清晰的主线展开。受众认得出创作者，品牌也更容易理解合作的价值。'),
-         ('让专业分工支持个人表达', '创作者生态包含选题、拍摄、剪辑、发布、数据分析及商务沟通。合理的团队支持，可以帮助创作者减少重复工作，把时间留给自身擅长的表达。', '多渠道内容机构的价值可以体现在这些日常协作中：把经验整理为方法，让个人能力与团队资源互相补充，同时保留创作者的独特性。'),
-         ('合作的起点是契合', '品牌合作需要同时考虑创作者的风格、受众的需要和产品的真实使用场景。只有当三者能够形成自然连接，内容才更容易被理解与接受。', '从单次传播到长期合作，重要的是建立清楚的预期、尊重内容质量，并持续检视用户反馈。一次合作的结束，也可以成为下一次共同成长的起点。')
-     ]},
-    {'slug': 'business-with-social-purpose', 'category': 'impact', 'label': '领导力与社会贡献', 'art': 'steps', 'title': '企业的成长，也应成为他人的机会', 'summary': '把教育、青年发展与社区需要，放进长期经营的视野。', 'minutes': '3',
-     'sections': [
-         ('从身边的需要开始', '社会贡献不一定从庞大的计划开始。对一所学校、一群青年或一个社区的持续理解，能够帮助企业看见具体需要，也让参与更有方向。', '教育支持的意义，不只在于一次资助，也在于帮助年轻人获得继续学习、接触新技能与探索未来的机会。'),
-         ('用企业所长回应问题', '数字内容和科技企业可以贡献资金，也可以贡献培训、传播经验与专业协作。把自身能力放到合适的公益场景中，能让参与更加具体。', '例如围绕数字技能、内容表达或创业基础开展交流，可以帮助参与者建立面向未来的能力。合作应从受益群体的实际情况出发，而不是从企业想展示的成果出发。'),
-         ('让善意成为长期实践', '持续的社会参与，需要明确的方向、伙伴关系和记录方式。把每一次活动的目标、参与和后续行动记录下来，有助于理解哪些投入真正回应了需要。', '商业经营与社会责任之间的连接，可以在这些具体行动中逐步建立。成长带来的资源，也由此转化为更多人的可能。')
-     ]},
-]
+# The insights are all managed in /admin (content/insights/<slug>.json). The 3 that used to be written here
+# (ai-in-the-workflow, building-a-creator-ecosystem, business-with-social-purpose) became records on 2026-12-09,
+# keeping their topic, photo caption and "整理于" line in the record's `page` part.
+ARTICLES: list[dict] = []
 
 # Articles added through /admin come first (newest first), then the three written into this file.
 BUILTIN_SLUGS = {article['slug'] for article in ARTICLES}
@@ -257,7 +241,7 @@ ARTICLE_SIZES = '(max-width: 680px) calc(100vw - 48px), min(790px, 55vw)'
 
 
 def insight_item(article):
-    return f'''<a class="insight" href="/insights/{article['slug']}/" data-category="{article['category']}"><div class="insight-art">{article_image(article)}</div><div class="insight-copy"><div class="insight-meta"><span>{article['label']}</span><span>{article['minutes']} 分钟</span></div><h3>{escape(article['title'])}</h3><p>{escape(article['summary'])}</p><div class="read">阅读全文<span class="arrow" aria-hidden="true">↗</span></div></div></a>'''
+    return f'''<a class="insight" href="/insights/{article['slug']}/" data-category="{article['category']}"><div class="insight-art">{article_image(article)}</div><div class="insight-copy"><div class="insight-meta"><span>{escape(article['label'])}</span><span>{article['minutes']} 分钟</span></div><h3>{escape(article['title'])}</h3><p>{escape(article['summary'])}</p><div class="read">阅读全文<span class="arrow" aria-hidden="true">↗</span></div></div></a>'''
 
 
 def uploaded_image(photo, sizes, eager=False):
@@ -402,23 +386,19 @@ def insight_more_links():
     return page_section('<div class="actions">' + link('更多主题观点', '/insights/') + link('了解相关事业', '/business/') + '</div>')
 
 
-def builtin_insight_page(a):
-    sections = [(f'chapter-{i}', title, f'<p>{p1}</p><p>{p2}</p>') for i, (title, p1, p2) in enumerate(a['sections'], 1)]
-    meta = f'<div class="article-meta"><span>主题观察 · 官网编辑</span><span>整理于 <time datetime="{UPDATED}">{UPDATED.replace("-", ".")}</time></span><span>{a["minutes"]} 分钟阅读</span></div>'
-    caption = '人工智能概念影像' if a['category'] in ('ai', 'creators') else '星域集团慈善基金 · 活动记录'
-    art = f'<figure class="article-art">{article_image(a)}<figcaption class="photo-caption">{caption}</figcaption></figure>'
-    content = intro(a['label'], a['title'], a['summary'], article=True) + page_section(f'<div class="prose" style="margin:auto">{art}{meta}</div>') + prose_layout(sections, '阅读导航') + insight_more_links()
-    article_schema = {'@type': 'Article', 'headline': a['title'], 'description': a['summary'], 'inLanguage': 'zh-CN', 'datePublished': '2026-10-01', 'dateModified': UPDATED, 'author': {'@type': 'Organization', 'name': '苏才育博士官网编辑'}, 'mainEntityOfPage': DOMAIN + '/insights/' + a['slug'] + '/'}
-    write_page('/insights/' + a['slug'] + '/', a['title'], a['summary'], content + closing(), '/insights/', extra_schema=article_schema)
-
-
 def uploaded_insight_page(a):
-    """An article added through /admin. Text before the first heading sits above the reading navigation."""
+    """An article from /admin. Text before the first heading sits above the reading navigation. The 3 articles that
+    used to be written into this file keep their caption under the photo and their "整理于" line (record `page`)."""
     lead = ''.join(render_blocks(section) for section in a['sections'] if section.heading is None)
     headed = [section for section in a['sections'] if section.heading is not None]
     chapters = [(f'chapter-{i}', escape(section.heading), render_blocks(section)) for i, section in enumerate(headed, 1)]
-    art = f'<figure class="article-art">{uploaded_image(a["image"], ARTICLE_SIZES, eager=True)}</figure>'
-    meta = f'<div class="article-meta"><span>{a["label"]} · 官网编辑</span><span>发布于 <time datetime="{a["published"]}">{a["published"].replace("-", ".")}</time></span><span>{a["minutes"]} 分钟阅读</span></div>'
+    caption = f'<figcaption class="photo-caption">{escape(a["caption"])}</figcaption>' if a.get('caption') else ''
+    art = f'<figure class="article-art">{uploaded_image(a["image"], ARTICLE_SIZES, eager=True)}{caption}</figure>'
+    if a.get('organised'):
+        dated = f'<span>主题观察 · 官网编辑</span><span>整理于 <time datetime="{a["modified"]}">{a["modified"].replace("-", ".")}</time></span>'
+    else:
+        dated = f'<span>{escape(a["label"])} · 官网编辑</span><span>发布于 <time datetime="{a["published"]}">{a["published"].replace("-", ".")}</time></span>'
+    meta = f'<div class="article-meta">{dated}<span>{a["minutes"]} 分钟阅读</span></div>'
     content = (intro(a['label'], escape(a['title']), escape(a['summary']), article=True)
                + page_section(f'<div class="prose" style="margin:auto">{art}{meta}{lead}</div>')
                + (prose_layout(chapters, '阅读导航') if chapters else '') + insight_more_links())
@@ -434,7 +414,7 @@ def insight_pages():
     filters = filter_controls([], '搜索观点')
     write_page('/insights/', '人工智能与观点', '围绕人工智能、数字经济、创作者经济、领导力与社会贡献的官网主题观察。', intro('人工智能与观点', '把变化，变成思考的起点。', '从技术到经营，从创作到社会价值。围绕事业关注领域，由官网编辑整理的主题文章。') + page_section(f'<div data-filter-list><h2 class="sr-only">主题文章</h2>{filters}<div class="insight-grid">{"".join(insight_item(a) for a in ALL_INSIGHTS)}</div>{no_results()}</div>') + closing(), '/insights/')
     for a in ALL_INSIGHTS:
-        (uploaded_insight_page if 'image' in a else builtin_insight_page)(a)
+        uploaded_insight_page(a)
 
 
 def speaking_press_pages():

@@ -271,5 +271,35 @@ class RemoveStalePagesTests(unittest.TestCase):
         self.assertTrue((outside / 'precious.txt').is_file())
 
 
+
+class OlderArticlePageTests(unittest.TestCase):
+    """The 3 articles that used to be written into build_site.py keep how their page was drawn (record `page`)."""
+
+    def test_the_page_details_are_carried_over(self):
+        article = data.validate_record(record(page={'category': 'impact', 'label': '领导力与社会贡献', 'caption': '星域集团慈善基金 · 活动记录', 'organised': True}), set())
+        self.assertEqual((article['category'], article['label'], article['caption'], article['organised']),
+                         ('impact', '领导力与社会贡献', '星域集团慈善基金 · 活动记录', True))
+
+    def test_an_article_from_the_admin_keeps_the_usual_topic_and_no_caption(self):
+        article = data.validate_record(record(), set())
+        self.assertEqual((article['category'], article['label'], article['caption'], article['organised']), (data.CATEGORY, data.LABEL, '', False))
+
+    def test_unusable_page_details_are_ignored(self):
+        article = data.validate_record(record(page={'category': 'Not A Slug"><x', 'label': '', 'caption': 5, 'organised': 'yes'}), set())
+        self.assertEqual((article['category'], article['label'], article['caption'], article['organised']), (data.CATEGORY, data.LABEL, '', False))
+
+    def test_the_three_older_articles_are_stored_records_with_their_page(self):
+        root = Path(__file__).resolve().parents[1]
+        articles, warnings = data.load_insights(root, set())
+        self.assertEqual(warnings, [])
+        older = {a['slug']: a for a in articles if a['organised']}
+        self.assertEqual(sorted(older), ['ai-in-the-workflow', 'building-a-creator-ecosystem', 'business-with-social-purpose'])
+        self.assertEqual({a['category'] for a in older.values()}, {'ai', 'creators', 'impact'})
+        for article in older.values():
+            self.assertTrue(article['caption'])
+            for key in ('src', 'small'):
+                self.assertTrue((root / article['image'][key].lstrip('/')).is_file(), article['image'][key])
+
+
 if __name__ == '__main__':
     unittest.main()

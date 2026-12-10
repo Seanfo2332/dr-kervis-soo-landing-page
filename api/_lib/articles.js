@@ -8,7 +8,12 @@ const FULL_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 const SMALL_PHOTO_MAX_BYTES = 400 * 1024;
 const MAX_PHOTO_SIDE = 10000;
 const SUMMARY_PREVIEW_CHARACTERS = 80;
-const BUILTIN_SLUGS = new Set(['ai-in-the-workflow', 'building-a-creator-ecosystem', 'business-with-social-purpose']);
+// Web addresses of articles written into the website's code, which a new article may not take. None now: the 3 that
+// were (ai-in-the-workflow, building-a-creator-ecosystem, business-with-social-purpose) became records on 2026-12-09.
+const BUILTIN_SLUGS = new Set([]);
+// Parts of an article the editor does not show, which an edit must keep: 'page' (how the 3 older articles' pages
+// are drawn: topic, photo caption, the "整理于" line) and the creation time that orders articles of the same day.
+const KEPT_EXTRAS = ['page', 'createdAt'];
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_PATH_PATTERN = /^\/images\/insights\/[a-z0-9]+(?:-[a-z0-9]+)*(?:-640)?\.(?:webp|jpg)$/;
 const HEADING_LINE = /^#{1,3}(\s|$)/;
@@ -154,7 +159,13 @@ function planUpdate({ input, existing, now = new Date() }) {
   const image = input.photo
     ? { ...imagePaths(slug, input.photo.ext), width: input.photo.width, height: input.photo.height, alt }
     : { ...existing.image, alt };
-  const record = { slug, ...textFields(input), image, published: existing.published, modified: todayInKualaLumpur(now) };
+  const extras = Object.fromEntries(KEPT_EXTRAS.filter((key) => existing[key] !== undefined).map((key) => [key, existing[key]]));
+  // A newly uploaded photo is not the one the old caption described.
+  if (input.photo && extras.page && extras.page.caption) {
+    const { caption, ...page } = extras.page;
+    extras.page = page;
+  }
+  const record = { slug, ...extras, ...textFields(input), image, published: existing.published, modified: todayInKualaLumpur(now) };
   const upserts = [{ path: recordPath(slug), content: toJson(record) }, ...(input.photo ? photoUpserts(slug, input.photo) : [])];
   const replacedOldType = input.photo && image.src !== existing.image.src;
   return { record, upserts, deletes: replacedOldType ? [repoPath(existing.image.src), repoPath(existing.image.small)] : [] };

@@ -24,7 +24,7 @@ The three original articles stay written inside `scripts/build_site.py` and are 
 | `ADMIN_PASSWORD` | The shared password (20+ random characters is best) | yes |
 | `SESSION_SECRET` | A long random string (32+ characters). Changing it signs everyone out | yes |
 | `GITHUB_TOKEN` | Fine-grained token, **only** this repository, permission **Contents: Read and write**, 1-year expiry | yes |
-| `ANTHROPIC_API_KEY` | Powers the "自动生成摘要和搜索设置" button. Without it the button still works, using the start of the article | no |
+| `ANTHROPIC_API_KEY` | Writes the automatic web address, and the summary and search text for fields left empty. Without it they come from the start of the article | no |
 | `GITHUB_BRANCH` | Branch to publish to. Defaults to `master`. Use another branch only for testing | no |
 | `ANTHROPIC_MODEL` | Defaults to `claude-haiku-5-5` | no |
 

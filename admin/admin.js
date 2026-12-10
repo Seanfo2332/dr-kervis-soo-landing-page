@@ -218,28 +218,8 @@ async function choosePhoto(event) {
   }
 }
 
-async function suggest() {
-  const { title, content } = readFields();
-  if (!title.trim() || !content.trim()) return setText($('form-error'), '请先填写文章标题和内容。');
-  setText($('form-notice'), '');
-  const result = await busy($('suggest-button'), '正在生成……', () => api.suggest(title, content), $('form-error'));
-  if (!result) return undefined;
-  const { summary, metaTitle, metaDescription, slug } = result.fields;
-  $('field-summary').value = summary;
-  $('field-meta-title').value = metaTitle;
-  $('field-meta-description').value = metaDescription;
-  if (!ui.editingSlug) {
-    $('field-slug').value = slug;
-    $('address-status').textContent = slug ? ADDRESS_DONE : ADDRESS_LATER;
-  }
-  updateSlugPreview();
-  $('optional-fields').open = true;
-  setText($('form-notice'), result.notice || '已生成，请检查后再发布。');
-  return undefined;
-}
-
-// Once there is a title and an article, fills the empty English web address (and the other empty optional
-// fields) by itself. It never touches an address the editor typed, and it never shows an error: if it cannot
+// Once there is a title and an article, fills the empty English web address
+// by itself. It never touches an address the editor typed, and it never shows an error: if it cannot
 // help, the server fills the address in when the article is published.
 async function fillAddressAutomatically() {
   const { title, content, slug } = readFields();
@@ -251,8 +231,6 @@ async function fillAddressAutomatically() {
     const { fields } = await api.suggest(title, content);
     if (session !== ui.session) return;
     if (!ui.addressTyped && !$('field-slug').value.trim()) $('field-slug').value = fields.slug;
-    [['field-summary', fields.summary], ['field-meta-title', fields.metaTitle], ['field-meta-description', fields.metaDescription]]
-      .forEach(([id, value]) => { if (!$(id).value.trim()) $(id).value = value; });
     $('address-status').textContent = fields.slug ? ADDRESS_DONE : ADDRESS_LATER;
     updateSlugPreview();
   } catch (error) {
@@ -385,7 +363,6 @@ editor.addEventListener('cancel', (event) => {
 });
 $('field-content').addEventListener('paste', pasteFormatted);
 $('photo-input').addEventListener('change', choosePhoto);
-$('suggest-button').addEventListener('click', suggest);
 $('field-slug').addEventListener('input', () => {
   ui.addressTyped = true;
   updateSlugPreview();

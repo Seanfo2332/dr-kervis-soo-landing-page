@@ -79,7 +79,8 @@ const readRecord = (folder, slug) => JSON.parse(fs.readFileSync(path.join(folder
     await page.waitForFunction(() => document.getElementById('field-slug').value !== '');
     assert.equal(await page.locator('#field-slug').inputValue(), 'auto-suggested-address');
     assert.equal(await page.locator('#address-preview').innerText(), 'auto-suggested-address', 'the address is shown under the title');
-    assert.match(await page.locator('#field-summary').inputValue(), /^自动摘要：/, 'the empty summary is filled in too');
+    for (const field of ['summary', 'meta-title', 'meta-description']) assert.equal(await page.locator(`#field-${field}`).inputValue(), '', `the page leaves ${field} empty`);
+    assert.equal(await page.locator('#suggest-button').count(), 0, 'there is no auto-fill button');
     await page.locator('#editor-submit').click();
     assert.match(await page.locator('#form-error').innerText(), /图片/);
 
@@ -87,12 +88,6 @@ const readRecord = (folder, slug) => JSON.parse(fs.readFileSync(path.join(folder
     await page.locator('#photo-preview img').waitFor();
     assert.match(await page.locator('#photo-status').innerText(), /已选择：hero\.jpg/);
 
-    await page.locator('#suggest-button').click();
-    await page.waitForFunction(() => document.getElementById('field-summary').value !== '');
-    assert.match(await page.locator('#field-summary').inputValue(), /^自动摘要：/);
-    assert.equal(await page.locator('#field-slug').inputValue(), 'auto-suggested-address');
-    assert.equal(await page.locator('#address-preview').innerText(), 'auto-suggested-address');
-    assert.equal(await page.locator('#optional-fields').evaluate((details) => details.open), true);
     await page.locator('#editor-submit').click();
     await page.locator('#banner').waitFor();
     assert.match(await page.locator('#banner').innerText(), /已发布.*1 分钟/);
